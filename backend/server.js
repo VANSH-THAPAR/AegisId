@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const axios = require('axios');
 const cors = require('cors');
 
-const User = require('./models/User');
+// const User = require('./models/User');
 
 const app = express();
 app.use(cors());
@@ -13,10 +13,8 @@ app.use(cors());
 // Webhook requires raw body for signature verification sometimes, but assuming json for now
 app.use(express.json());
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/aegisid', { useNewUrlParser: true, useUnifiedTopology: true })
-    .then(() => console.log('Connected to MongoDB'))
-    .catch(err => console.error('MongoDB connection error:', err));
+// Use in-memory database for Hackathon foolproof deployment instead of MongoDB
+const usersDB = new Map();
 
 const SUMSUB_APP_TOKEN = process.env.SUMSUB_APP_TOKEN || 'dummy_token';
 const SUMSUB_SECRET_KEY = process.env.SUMSUB_SECRET_KEY || 'dummy_secret';
@@ -43,10 +41,10 @@ app.post('/api/kyc/start', async (req, res) => {
         }
 
         // Check if user exists, else create PENDING user
-        let user = await User.findOne({ walletAddress });
+        let user = usersDB.get(walletAddress);
         if (!user) {
-            user = new User({ walletAddress, status: 'PENDING' });
-            await user.save();
+            user = { walletAddress, status: 'PENDING' };
+            usersDB.set(walletAddress, user);
         }
 
         // Provide an externalUserId to Sumsub (we use walletAddress + timestamp for infinite hackathon testing)
@@ -99,24 +97,18 @@ app.post('/api/kyc/webhook', async (req, res) => {
                 const proofHash = '0x' + crypto.createHash('sha256').update(proofHashInput).digest('hex');
 
                 // Update user
-                await User.findOneAndUpdate(
-                    { walletAddress },
-                    { 
-                        kycId: applicantId, 
-                        status: 'VERIFIED',
-                        proofHash: proofHash
-                    },
-                    { upsert: true }
-                );
+                const user = usersDB.get(walletAddress) || { walletAddress };
+                user.kycId = applicantId;
+                user.status = 'VERIFIED';
+                user.proofHash = proofHash;
+                usersDB.set(walletAddress, user);
 
                 console.log(`User ${walletAddress} verified! ProofHash: ${proofHash}`);
             } else {
                 // KYC Failed
-                await User.findOneAndUpdate(
-                    { walletAddress },
-                    { status: 'FAILED' },
-                    { upsert: true }
-                );
+                const user = usersDB.get(walletAddress) || { walletAddress };
+                user.status = 'FAILED';
+                usersDB.set(walletAddress, user);
             }
         }
 
@@ -130,7 +122,7 @@ app.post('/api/kyc/webhook', async (req, res) => {
 // Verification Endpoint for dApps
 app.get('/api/verify/:wallet', async (req, res) => {
     try {
-        const user = await User.findOne({ walletAddress: req.params.wallet });
+        const user = usersDB.get(req.params.wallet);
         if (!user || user.status !== 'VERIFIED') {
             return res.json({ isVerified: false });
         }
