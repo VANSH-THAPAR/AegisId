@@ -26,7 +26,7 @@ export default function MockDApp() {
 
                 // For the hackathon, you can paste the real deployed contract address here in your .env
                 const SEPOLIA_RPC = process.env.NEXT_PUBLIC_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
-                const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || "0x10B313a1191357aC7Af99e140a81eaC3742A8A73"; 
+                const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || "0x5f42072b0a2130D0B7b605d09F2460a46205d98B"; 
                 
                 try {
                     // Try to verify via Blockchain Contract first using the user's active network provider

@@ -19,7 +19,7 @@ export default function Dashboard() {
     const checkVerificationStatus = async (address: string, provider: ethers.providers.Web3Provider) => {
         try {
             setIsLoading(true);
-            const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || "0x10B313a1191357aC7Af99e140a81eaC3742A8A73";
+            const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || "0x5f42072b0a2130D0B7b605d09F2460a46205d98B";
             const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
             
             let verified = false;
@@ -65,7 +65,7 @@ export default function Dashboard() {
                 setIsRevoking(true);
                 const provider = new ethers.providers.Web3Provider(window.ethereum as any);
                 const signer = provider.getSigner();
-                const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || "0x10B313a1191357aC7Af99e140a81eaC3742A8A73";
+                const CONTRACT_ADDRESS = process.env.NEXT_PUBLIC_CONTRACT_ADDRESS || "0x5f42072b0a2130D0B7b605d09F2460a46205d98B";
                 const contract = new ethers.Contract(CONTRACT_ADDRESS, AEGIS_ID_ABI, signer);
                 
                 const tx = await contract.revokeIdentity();
